@@ -1102,6 +1102,7 @@ public class SharedProvidersConfigTests
 
     [Theory]
     [InlineData("""["claude","bogus","grok"]""", new[] { "claude", "grok" })] // unknown ids are dropped
+    [InlineData("""["opencode","claude"]""", new[] { "opencode", "claude" })] // OpenCode Go is a known id
     [InlineData("""["codex","codex","claude","codex"]""", new[] { "codex", "claude" })] // duplicates are removed
     [InlineData("null", new string[0])] // null becomes an empty list
     [InlineData("[]", new string[0])] // an empty list stays empty
@@ -1158,6 +1159,24 @@ public class SharedProvidersConfigTests
     {
         var c = SavedConfig("""{"codexBar":{"providers":["antigravity"]},"pages":[{"id":"p1","title":"P1","enabled":true,"widgets":[]},{"id":"p2","title":"P2","enabled":false,"widgets":[{"id":"w","type":"quotas","x":0,"y":0,"w":6,"h":4,"options":{}}]}]}""");
         Assert.False(c.ShowAntigravityQuota());
+    }
+
+    [Theory]
+    // a widget without its own list follows the shared one
+    [InlineData("""{"type":"quotas","options":{}}""", """["claude"]""", false)]
+    [InlineData("""{"type":"quotas","options":{}}""", """["opencode"]""", true)]
+    [InlineData("""{"type":"clock","options":{"status":true}}""", """["claude","opencode"]""", true)]
+    [InlineData("""{"type":"clock","options":{"status":false}}""", """["opencode"]""", false)]
+    // its own list wins
+    [InlineData("""{"type":"quotas","options":{"providers":["claude"]}}""", """["opencode"]""", false)]
+    [InlineData("""{"type":"quotaring","options":{"provider":"opencode"}}""", """["claude"]""", true)]
+    // a Smart Stack card follows the same way
+    [InlineData("""{"type":"stack","options":{"widgets":[{"type":"quotas","enabled":true}]}}""", """["claude"]""", false)]
+    [InlineData("""{"type":"stack","options":{"widgets":[{"type":"quotas","enabled":true}]}}""", """["opencode"]""", true)]
+    public void WidgetWithoutProvidersFollowsSharedListForOpenCode(string widget, string shared, bool openCode)
+    {
+        var c = SavedConfig($$"""{"codexBar":{"providers":{{shared}}},"pages":[{"id":"p","title":"P","enabled":true,"widgets":[{{widget.Insert(1, "\"id\":\"w\",\"x\":0,\"y\":0,\"w\":6,\"h\":4,")}}]}]}""");
+        Assert.Equal(openCode, c.ShowOpenCodeQuota());
     }
 
     [Theory]

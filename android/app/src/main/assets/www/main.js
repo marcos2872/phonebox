@@ -791,10 +791,10 @@ export function phoneBattery() {
 export function quotaProviders() { return D.quotas?.providers || []; }
 // An extra account's card is `claude@<label>`: a widget set to `claude` shows every Claude account, or it names one.
 export const quotaWanted = (want, id) => want.includes(id) || want.includes(String(id).split('@')[0]);
-export const ALL_PROVIDERS = ['claude', 'codex', 'antigravity', 'grok'];
+export const ALL_PROVIDERS = ['claude', 'codex', 'antigravity', 'grok', 'opencode'];
 /**
  * The providers a widget shows (#351): its own Providers list, or else the shared one in Settings › AI quotas ("Tracked
- * AI services"), which is all four by default. A widget without a list (new ones, and templates) follows the shared one.
+ * AI services"), which is all of them by default. A widget without a list (new ones, and templates) follows the shared one.
  */
 export function providersFor(o = {}) {
   if (Array.isArray(o.providers)) return o.providers;
@@ -1115,7 +1115,7 @@ export const mediaHtml = () => `
     <span data-i18n="panel.offlineHelp">${t('panel.offlineHelp')}</span></div>`;
 
 // ---------------------------------------------------------------- quotas
-export const Q_STYLE = { antigravity: { color: '#38bdf8', logo: '✦' }, claude: { color: '#d97757', logo: '✳' }, codex: { color: '#e5e7eb', logo: '◎' }, cursor: { color: '#67e8f9', logo: '◆' }, grok: { color: '#f8fafc', logo: '✶' } };
+export const Q_STYLE = { antigravity: { color: '#38bdf8', logo: '✦' }, claude: { color: '#d97757', logo: '✳' }, codex: { color: '#e5e7eb', logo: '◎' }, cursor: { color: '#67e8f9', logo: '◆' }, grok: { color: '#f8fafc', logo: '✶' }, opencode: { color: '#c084fc', logo: '◈' } };
 
 export function fmtReset(ts) {
   if (!ts) return '';

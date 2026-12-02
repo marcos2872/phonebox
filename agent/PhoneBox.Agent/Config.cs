@@ -187,6 +187,12 @@ public sealed class AgentConfig
     /// </summary>
     public bool ShowAntigravityQuota() => ShowProviderQuota("antigravity");
 
+    /// <summary>
+    /// True when an enabled page (including enabled Smart Stack children) shows OpenCode quotas: a Quotas or CodexBar
+    /// widget, or a Clock with its status line, whose providers include OpenCode Go, or a Quota ring set to it.
+    /// </summary>
+    public bool ShowOpenCodeQuota() => ShowProviderQuota("opencode");
+
     private bool ShowProviderQuota(string id) => Widgets(enabledPagesOnly: true)
         .Any(w => w.Type switch
         {
@@ -1042,8 +1048,8 @@ public sealed partial class ConfigStore(string path)
         c.Weather.Unit = WeatherUnitJsonConverter.Normalize(c.Weather.Unit);
         c.Weather.Model = WeatherModelJsonConverter.Normalize(c.Weather.Model);
         c.CodexBar ??= new();
-        // The same ids as the checkboxes in settings.html (cb_claude, cb_codex, cb_antigravity, cb_grok).
-        c.CodexBar.Providers = (c.CodexBar.Providers ?? []).Where(p => p is "claude" or "codex" or "antigravity" or "grok").Distinct().ToArray();
+        // The same ids as the checkboxes in settings.html (cb_claude, cb_codex, cb_grok and the others).
+        c.CodexBar.Providers = (c.CodexBar.Providers ?? []).Where(p => p is "claude" or "codex" or "antigravity" or "grok" or "opencode").Distinct().ToArray();
         c.CodexBar.PageSize = Math.Clamp(c.CodexBar.PageSize, 0, 6);
         c.CodexBar.RotateInterval = Math.Clamp(c.CodexBar.RotateInterval, 2, 300);
         c.Night ??= new();
@@ -1631,7 +1637,7 @@ internal sealed class LlamaSwapRefreshJsonConverter : JsonConverter<int>
 
 public sealed class CodexBarConfig
 {
-    public string[] Providers { get; set; } = ["claude", "codex", "antigravity", "grok"];
+    public string[] Providers { get; set; } = ["claude", "codex", "antigravity", "grok", "opencode"];
     public bool Rotate { get; set; } = true;
     public int PageSize { get; set; } = 2;
     public int RotateInterval { get; set; } = 8;
