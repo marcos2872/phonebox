@@ -30,6 +30,7 @@ Get-Process PhoneBoxAgent -ErrorAction SilentlyContinue | Stop-Process -Force
 Install 'autostart'
 Assert (Test-Path -LiteralPath $exe) 'PhoneBoxAgent.exe is in %LOCALAPPDATA%\PhoneBox\app'
 Assert (Test-Path -LiteralPath (Join-Path $app 'THIRD-PARTY-NOTICES.txt')) 'the third-party notices are installed'
+Assert (Test-Path -LiteralPath (Join-Path $app 'e_sqlite3.dll')) 'the SQLite native library the OpenCode Go quota reader loads is installed'
 Assert (Test-Path -LiteralPath $programs) 'the Start Menu shortcut exists'
 Assert (Test-Path -LiteralPath $startup) 'the Start-with-Windows shortcut exists (task chosen)'
 Assert (Test-Path $uninstallKey) 'the uninstall entry is registered for the current user'

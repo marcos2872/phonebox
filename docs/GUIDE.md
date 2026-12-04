@@ -242,6 +242,17 @@ page shows Grok quotas (a Quotas, CodexBar or Quota ring widget, or a Clock stat
 not refresh the token, start `grok`, or send the token to the phone. The bar is the weekly or monthly included credits. A prepaid
 balance is shown in dollars only when the reply includes one. The included credits stay a percentage.
 
+**OpenCode Go quotas** need the paid Go plan. A current OpenCode signs in two ways and both are used: the console
+sign-in (OAuth) and an API key. PhoneBox takes whichever it finds, trying `OPENCODE_API_KEY`, then
+`~/.config/opencode/opencode.json` (the `opencode-go` provider), then the CLI's `auth.json`, then the CLI's own
+credential database (`~/.local/share/opencode/opencode.db`, read only, `OPENCODE_DB` overrides the path), and asks
+`opencode.ai/zen/go/v1/usage` for the plan's three windows — rolling 5 hours, weekly and monthly, each with its reset —
+only while an enabled page shows OpenCode quotas. A key created without the usage permission is turned away; the card
+says so and the other sign-in is tried in the same pass, so one refused key never hides a working login. PhoneBox does
+not refresh a key or send it to the phone. Zen is pay-as-you-go, a balance with no limit, so it gets no card;
+OpenCode's per-session token counters stay in **AI sessions**. With no sign-in at all the card says so instead of
+showing an error.
+
 **Codex live quotas** are off by default (normally PhoneBox reads Codex's local session logs without running `codex`).
 Turn on **Read live Codex quotas with the Codex CLI** in **Settings › General › AI quotas & CodexBar** to query
 account-wide limits through `codex app-server` even when no Codex session is active. It runs every few minutes while

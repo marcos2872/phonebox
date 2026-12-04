@@ -261,17 +261,18 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
     internal IReadOnlyList<QuotaProvider> Snapshot(long now)
     {
         var external = _external;
-        var core = new[] { "claude", "codex", "antigravity", "grok" }
+        var core = new[] { "claude", "codex", "antigravity", "grok", "opencode" }
             .Select(id => id switch
             {
                 "codex" => CodexSnapshot(now, external.FirstOrDefault(p => p.Id == id)),
                 "claude" => CodexBar.Select(_claude, external.FirstOrDefault(p => p.Id == id), now),
                 "grok" => GrokSelect(_grok, external.FirstOrDefault(p => p.Id == id), now),
+                "opencode" => CodexBar.Select(_openCode, external.FirstOrDefault(p => p.Id == id), now),
                 _ => CodexBar.Select(_antigravity, external.FirstOrDefault(p => p.Id == id), now),
             })
             .OfType<QuotaProvider>();
         var extra = external
-            .Where(p => p.Id is not ("claude" or "codex" or "antigravity" or "grok"))
+            .Where(p => p.Id is not ("claude" or "codex" or "antigravity" or "grok" or "opencode"))
             .Select(p => CodexBar.Select(null, p, now))
             .OfType<QuotaProvider>();
         return core.Concat(_extraClaudeView).Concat(extra).Select(p => Rolled(p, now)).ToList();
@@ -304,6 +305,9 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
 
     /// <summary>Antigravity is polled only while an enabled page shows Antigravity quotas. Unit tests without a config poll it.</summary>
     internal bool IsAntigravityEnabled() => config is null || config.Get().ShowAntigravityQuota();
+
+    /// <summary>OpenCode is polled only while an enabled page shows OpenCode quotas. Unit tests without a config poll it.</summary>
+    internal bool IsOpenCodeEnabled() => config is null || config.Get().ShowOpenCodeQuota();
 
     /// <summary>Returns true when live Codex CLI polling is opted in and an enabled page shows Codex quotas.</summary>
     internal bool IsCodexLiveEnabled() => config is null
@@ -515,6 +519,9 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
             try { await GrokTickAsync(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), ct); }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
             catch (Exception ex) { log.LogWarning("grok quota: {Msg}", ex.Message); }
+            try { await OpenCodeTickAsync(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), ct); }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+            catch (Exception ex) { log.LogWarning("opencode quota: {Msg}", ex.Message); }
             // Zero when the CodexBar deadline has already passed (do not sleep another 30 s); otherwise min(30 s, remaining).
             var untilCodex = Math.Max(0L, _nextCodexBar - Environment.TickCount64);
             var wait = TimeSpan.FromMilliseconds(Math.Min(30_000L, untilCodex));

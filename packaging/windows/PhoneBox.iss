@@ -9,6 +9,7 @@
 ;   AppVersion     the release version, e.g. 0.9.28
 ;   SourceExe      the published PhoneBoxAgent.exe (signed, when the release signs it)
 ;   SourceNotices  THIRD-PARTY-NOTICES.txt
+;   SourceSqlite   e_sqlite3.dll, the SQLite native library dotnet publish leaves next to the exe
 ;   OutDir         where PhoneBox-<version>-win-x64-setup.exe is written
 
 #ifndef AppVersion
@@ -19,6 +20,9 @@
 #endif
 #ifndef SourceNotices
   #error Pass /DSourceNotices=path\to\THIRD-PARTY-NOTICES.txt
+#endif
+#ifndef SourceSqlite
+  #error Pass /DSourceSqlite=path\to\e_sqlite3.dll
 #endif
 #ifndef OutDir
   #define OutDir "."
@@ -59,6 +63,8 @@ Name: "autostart"; Description: "Start PhoneBox with Windows"; Flags: unchecked
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
+; the SQLite native library the OpenCode Go quota reader loads (read only); dotnet publish leaves it loose
+Source: "{#SourceSqlite}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceNotices}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
